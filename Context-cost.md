@@ -1,0 +1,31 @@
+# Context cost
+
+Hidden skills stay out of the agent's skill list, so you pay only for the listed skills and the note that tells the agent how to load the rest. `scripts/skills.sh` prints which skills are listed.
+
+| Part | Claude Code | Amp |
+| --- | --- | --- |
+| Skill list | about 400 tokens | not measured |
+| Note from the SessionStart hook | about 100 tokens | none |
+| Total per session | about 500 tokens | not measured |
+
+> [!NOTE]
+> `claude plugin details` estimates more, because it also counts the hidden skills.
+
+## Measure it
+
+1. Disable every other plugin, and open an empty folder.
+2. Print the session's input tokens:
+
+   ```sh
+   claude -p "Reply with OK." --output-format json \
+     | jq '.usage | .input_tokens + .cache_creation_input_tokens + .cache_read_input_tokens'
+   ```
+
+3. Disable the plugin: `claude plugin disable agent-stack@agent-stack`.
+4. Run step 2 again. The difference between the two numbers is the plugin's cost.
+5. Enable the plugin again: `claude plugin enable agent-stack@agent-stack`.
+
+> [!TIP]
+> To measure the skill list without the note, add `--settings '{"disableAllHooks": true}'` to both runs.
+
+The figures above come from Claude Code 2.1.337 on 2026-12-11. The note's 100 tokens are an estimate: the note changed after that measurement, and its figure was scaled by the change in its length.
