@@ -6,7 +6,7 @@ These skills come from [pstack](https://github.com/cursor/plugins/tree/main/psta
 | --- | --- | --- |
 | `unslop` | `unslop` | copied unchanged |
 | `why` | `why` | copied unchanged |
-| `how` | `how` | copied unchanged |
+| `how` | `how` | adapted: only its subagent call changed |
 | `teach` | `teach` | copied unchanged |
 | `restate` | `in-your-own-words` | rewritten |
 | `benchmarking` | `benchmark-checklist` | rewritten |
