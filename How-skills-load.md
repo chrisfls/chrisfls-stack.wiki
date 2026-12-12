@@ -1,6 +1,6 @@
 # How skills load
 
-A hidden skill sets `disable-model-invocation: true`, which keeps it out of the agent's skill list until a skill or the user names it. The idea comes from [pstack](https://github.com/cursor/plugins/tree/main/pstack). Claude Code and Amp each need their own way to load a hidden skill by name.
+A hidden skill sets `disable-model-invocation: true`, which keeps it out of the agent's skill list until a skill or the user names it. The idea comes from [pstack](https://github.com/cursor/plugins/tree/main/pstack). Claude Code and Amp each need their own way to load a hidden skill by name. Skills name a hidden skill as `[[skill:<name>]]`, without its plugin, because skill names are unique across plugins, and each plugin's session context says what that form means in the harness.
 
 ```mermaid
 flowchart LR
@@ -18,8 +18,8 @@ flowchart LR
 | | Claude Code | Amp |
 | --- | --- | --- |
 | Loader | The SessionStart hook in `hooks/hooks.json`, which runs `scripts/session-context.sh` | `amp/index.ts`, which the `index.ts` at the plugin's root exports |
-| What the loader does | Tells the agent to read a hidden skill's `SKILL.md` from the folder named after the skill under `skills/`, at any depth, and to give that path to a subagent that needs the skill | Registers each skill from the folder that `scripts/skills.sh` prints, and each hidden one with `listed: false` |
-| How a hidden skill loads | The agent reads its file, because the Skill tool refuses a hidden skill | Amp's skill tool loads it by its qualified name, while `listed: false` keeps it out of the skill list |
+| What the loader does | Tells the agent that `[[skill:<name>]]` means: read the `SKILL.md` in the folder named after the skill under `skills/`, at any depth, never with the Skill tool, and give that path to a subagent that needs the skill | Registers each skill from the folder that `scripts/skills.sh` prints, and each hidden one with `listed: false` |
+| How a hidden skill loads | The agent reads its file. The Skill tool refuses a hidden skill and tells the agent not to do its work by other means, so a skill that named it as `plugin:name` would be skipped | Amp's skill tool loads it by its qualified name, while `listed: false` keeps it out of the skill list |
 | How you start a command | `/<plugin>:<name>` | A `Use <name>` entry in the command palette |
 | Where the plugin's name comes from | `.claude-plugin/plugin.json` | The name of the plugin's folder |
 

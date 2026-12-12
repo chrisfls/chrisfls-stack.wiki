@@ -7,7 +7,7 @@ These skills come from [pstack](https://github.com/cursor/plugins/tree/main/psta
 | `unslop` | `unslop` | copied unchanged |
 | `why` | `why` | copied unchanged |
 | `how` | `how` | adapted: only its subagent call changed |
-| `teach` | `teach` | copied unchanged |
+| `teach` | `teach` | adapted: only how it names the skills it runs changed, and its diagram rules moved to a reference file |
 | `restate` | `in-your-own-words` | rewritten |
 | `benchmarking` | `benchmark-checklist` | rewritten |
 | `blast-radius` | `blast-radius` | rewritten |
