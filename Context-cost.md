@@ -4,9 +4,9 @@ Hidden skills stay out of the agent's skill list, so you pay only for the listed
 
 | Part | Claude Code | Amp |
 | --- | --- | --- |
-| Skill list | about 450 tokens | not measured |
-| Note from the SessionStart hook | about 170 tokens | none |
-| Total per session | about 620 tokens | not measured |
+| Skill list | about 350 tokens | not measured |
+| Note from the SessionStart hook | about 160 tokens | none |
+| Total per session | about 510 tokens | not measured |
 
 > [!NOTE]
 > `claude plugin details` estimates more, because it also counts the hidden skills.
