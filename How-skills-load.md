@@ -64,5 +64,5 @@ A nested hidden skill that is not a command needs no line, because Claude Code's
 - An owner never names a skill in its folder as `<plugin>:<name>`, in its `SKILL.md` or its references.
 - A nested command or listed skill is missing from `plugin.json`, or `plugin.json` lists a folder that holds no skill.
 - A relative path in a Markdown file under `skills/` does not resolve from that file's folder.
-- A relative link in `README.md` or under `wiki/` does not resolve from that file's folder, or its anchor names no heading of the Markdown file it points to.
+- A relative link in `README.md` does not resolve from that file's folder, or its anchor names no heading of the Markdown file it points to.
 - A destination in `vendor/sources.tsv` does not exist, or `vendor/owners.tsv` names a skill that does not exist. `vendor/sources.tsv` lists the files that `scripts/vendor-fetch.sh` copies from other repositories.
