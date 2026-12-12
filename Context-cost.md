@@ -21,9 +21,9 @@ Hidden skills stay out of the agent's skill list, so you pay only for the listed
      | jq '.usage | .input_tokens + .cache_creation_input_tokens + .cache_read_input_tokens'
    ```
 
-3. Disable the plugin: `claude plugin disable agent-stack@agent-stack`.
+3. Disable the plugin: `claude plugin disable chrisfls-stack@chrisfls-stack`.
 4. Run step 2 again. The difference between the two numbers is the plugin's cost.
-5. Enable the plugin again: `claude plugin enable agent-stack@agent-stack`.
+5. Enable the plugin again: `claude plugin enable chrisfls-stack@chrisfls-stack`.
 
 > [!TIP]
 > To measure the skill list without the note, add `--settings '{"disableAllHooks": true}'` to both runs.
