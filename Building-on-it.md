@@ -4,7 +4,7 @@ An add-on is a plugin that depends on chrisfls-stack. It can use chrisfls-stack'
 
 | To | You need |
 | --- | --- |
-| Name chrisfls-stack's skills from your own listed skills | [The dependency](#depend-on-agent-stack) |
+| Name chrisfls-stack's skills from your own listed skills | [The dependency](#depend-on-chrisfls-stack) |
 | Have hidden skills, load in Amp, or add session context | [The adapter](#install-the-adapter) |
 | Change what a skill of chrisfls-stack says | [An override](#override-a-skill) |
 
