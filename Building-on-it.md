@@ -1,3 +1,4 @@
+<!-- covers: scripts/install-adapter.sh scripts/check-overrides.sh scripts/check-placement.sh scripts/check-sync.sh scripts/link-repository-skills.sh scripts/session-context.sh .agents/skills/override-skills/SKILL.md .agents/skills/harness-parity/references/vendoring.md -->
 # Building on chrisfls-stack
 
 An add-on is a plugin that depends on chrisfls-stack. It can use chrisfls-stack's skills, add its own, and override skills of chrisfls-stack.
@@ -6,6 +7,7 @@ An add-on is a plugin that depends on chrisfls-stack. It can use chrisfls-stack'
 | --- | --- |
 | Name chrisfls-stack's skills from your own listed skills | [The dependency](#depend-on-chrisfls-stack) |
 | Have hidden skills, load in Amp, or add session context | [The adapter](#install-the-adapter) |
+| Load in Codex or Antigravity | [Manifests of your own](#codex-and-antigravity) |
 | Change what a skill of chrisfls-stack says | [An override](#override-a-skill) |
 
 An add-on named `team-stack`, with the adapter and one skill, looks like this:
@@ -56,15 +58,15 @@ Amp has no dependencies. Install both plugins there, each as the [README's Amp s
 ## Add your own skills
 
 - Put each skill in `skills/<name>/SKILL.md`, with `name: <name>` in its frontmatter.
-- Refer to a skill of chrisfls-stack by its qualified name, such as `chrisfls-stack:ship-task`.
-- Give each skill a name that no skill of chrisfls-stack has, because a shared name can hide one of the two.
-- A skill with `disable-model-invocation: true` is hidden, and needs the adapter to load.
-- A skill is a command unless it sets `user-invocable: false`.
+- Give each skill the narrowest visibility that lets it be found: hidden, with `disable-model-invocation: true` and `user-invocable: false`; a command, with only `disable-model-invocation: true`, which the user starts by name; or listed, with only `user-invocable: false`, which the agent finds from the skill list. A listed skill costs context in every session, so keep them few.
+- In skill text, name a listed skill of chrisfls-stack by its qualified name, such as `chrisfls-stack:engineering`, and a hidden skill or a command as `[[skill:<name>]]`, without its plugin. Claude Code's Skill tool refuses a hidden skill, so a qualified name for one would be skipped. [How skills load](How-skills-load) says what the session context makes of each form.
+- Give each skill a name that no skill of chrisfls-stack, or of any other plugin, has, because a shared name can hide one of the two.
+- A hidden skill or a command needs the adapter to load.
 - To nest a skill in the folder of another, follow [Where a skill's folder goes](How-skills-load#where-a-skills-folder-goes).
 
 ## Install the adapter
 
-The adapter is the five files that load a plugin's skills in both harnesses. Without it, Claude Code still loads the add-on's listed skills, but its agent cannot load the hidden ones, and Amp has no `index.ts` to load the add-on from.
+The adapter is the five files that load a plugin's skills in Claude Code and Amp. Without it, Claude Code still loads the add-on's listed skills, but its agent cannot load the hidden ones, and Amp has no `index.ts` to load the add-on from.
 
 > [!WARNING]
 > Each run of `install-adapter.sh` overwrites the five files. Keep your own hooks in another file, and name it under `"hooks"` in `plugin.json`.
@@ -84,9 +86,23 @@ The script copies `index.ts`, `amp/index.ts`, `hooks/hooks.json`, `scripts/skill
 
 [How skills load](How-skills-load) says what each file does.
 
+### Codex and Antigravity
+
+`install-adapter.sh` copies nothing that Codex or Antigravity reads, except the hook that Codex shares with Claude Code. An add-on loads in either harness only with files of its own:
+
+- Codex needs a `.codex-plugin/plugin.json`. Run `vendor/chrisfls-stack/scripts/codex-skill-policy.sh .` after changing which of the add-on's skills are hidden, because Codex ignores `disable-model-invocation`.
+- Antigravity needs a `.antigravity-plugin/plugin.json` that lists the same nested folders as `.claude-plugin/plugin.json`, and a root `hooks.json` that runs `scripts/session-context.sh antigravity`.
+
+> [!WARNING]
+> No add-on has been tested in Codex or Antigravity yet.
+
+## Share the repository's rules
+
+The agents that work on the add-on can follow chrisfls-stack's rules for developing a repository. Import its `AGENTS.md` from the add-on's own, and run `vendor/chrisfls-stack/scripts/link-repository-skills.sh . vendor/chrisfls-stack` to link its repository skills into the add-on's `.agents/skills/` and `.claude/skills/`, because neither Amp nor Claude Code reliably finds skills inside a submodule. Run it again after each update of the submodule. `link-repository-skills.sh --check` reports missing or broken links.
+
 ## Override a skill
 
-An override is a skill of your add-on that an agent follows in place of a skill of chrisfls-stack. It names that skill, and lists what differs.
+An override is a skill of your add-on that an agent follows in place of a skill of chrisfls-stack. It names that skill, and lists what differs. Override a whole skill, never part of one.
 
 ```markdown
 ---
@@ -98,7 +114,7 @@ metadata:
 
 # Team voice
 
-Follow `chrisfls-stack:know-your-audience`, with these differences.
+Follow [[skill:know-your-audience]], with these differences.
 
 - Write a commit subject as the ticket's id, a colon, then a summary.
 ```
@@ -108,13 +124,13 @@ Follow `chrisfls-stack:know-your-audience`, with these differences.
 
 - The agent finds the override as it finds any skill. Give it a description that fits the same situation, or name it in a listed skill or in the [session context](#add-session-context).
 - Nothing picks between two add-ons that override the same skill. The agent loads each one whose description fits.
-- Indent `overrides:` by two spaces under `metadata:`, and start a line of the body with "Follow `<plugin>:<skill>`, with". `check-overrides.sh` matches that text.
-- Override a whole skill. To change only one part, ask for that part to become a skill of its own in chrisfls-stack, then override the new skill.
-- Name an override for what it changes, such as `team-voice`.
+- Indent `overrides:` by two spaces under `metadata:`, and start a line of the body with "Follow [[skill:<skill>]], with" for a hidden skill, or "Follow `<plugin>:<skill>`, with" for a listed one. `check-overrides.sh` matches that text.
+- To change only one part of a skill, ask for that part to become a skill of its own in chrisfls-stack, in the folder of the skill it came from, then override the new skill.
+- Name an override for what it changes, such as `team-voice`. When no short name says what changes, use the overridden skill's name with a prefix of your own.
 
 ## Add session context
 
-Put a `session-context.md` at the add-on's root for instructions that every session needs, such as a mode that starts on. Claude Code's hook prints the file at the start of each session, and the Amp adapter adds it to the first message of each thread.
+Put a `session-context.md` at the add-on's root for instructions that every session needs, such as a mode that starts on. Claude Code's hook prints the file at the start of each session, and Codex runs the same hook. The Amp adapter adds it to the first message of each thread, unless Amp's user-level `~/.config/amp/AGENTS.md` already holds the same text.
 
 Every session pays for each line of it, so keep it to a few lines. Put anything that only some tasks need in a skill.
 
@@ -135,7 +151,7 @@ claude plugin validate .
 | `check-overrides.sh` | A skill follows another plugin's skill without declaring it, or declares a skill that does not exist. |
 | `check-placement.sh` | A skill's folder or a link is wrong, as [How skills load](How-skills-load#where-a-skills-folder-goes) lists. |
 
-`check-overrides.sh` finds chrisfls-stack by the `.claude-plugin/plugin.json` in the submodule. When chrisfls-stack is elsewhere, pass its folder as a second argument.
+`check-overrides.sh` finds chrisfls-stack by the `.claude-plugin/plugin.json` of any plugin under the folder it searches, which is the add-on's root, so it finds the submodule. When chrisfls-stack is elsewhere, pass the folder to search as a second argument.
 
 > [!TIP]
-> `vendor/chrisfls-stack/scripts/check-sync.sh --fetch .` runs the override and placement checks on the add-on and on each submodule, with the skill size and frontmatter checks. It also reports work that is uncommitted, unpushed or not pulled.
+> `vendor/chrisfls-stack/scripts/check-sync.sh --fetch .` runs these checks on the add-on and on each submodule, with the skill index, size, frontmatter, README catalog, Codex policy, context cost and skill test checks. It also reports work that is uncommitted, unpushed or not pulled.

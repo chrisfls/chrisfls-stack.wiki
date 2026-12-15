@@ -1,3 +1,4 @@
+<!-- covers: -->
 # chrisfls-stack wiki
 
 Documentation for [chrisfls-stack](https://github.com/chrisfls/chrisfls-stack). The README covers what it is and how to install it.
