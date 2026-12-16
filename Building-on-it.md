@@ -59,10 +59,11 @@ Amp has no dependencies. Install both plugins there, each as the [README's Amp s
 
 - Put each skill in `skills/<name>/SKILL.md`, with `name: <name>` in its frontmatter.
 - Give each skill the narrowest visibility that lets it be found: hidden, with `disable-model-invocation: true` and `user-invocable: false`; a command, with only `disable-model-invocation: true`, which the user starts by name; or listed, with only `user-invocable: false`, which the agent finds from the skill list. A listed skill costs context in every session, so keep them few.
+- Give every skill with `user-invocable: false` the field `disable-slash-command: true` too. Antigravity ignores the first and reads the second, and `check-placement.sh` fails when a skill has one without the other.
 - In skill text, name a listed skill of chrisfls-stack by its qualified name, such as `chrisfls-stack:engineering`, and a hidden skill or a command as `[[skill:<name>]]`, without its plugin. Claude Code's Skill tool refuses a hidden skill, so a qualified name for one would be skipped. [How skills load](How-skills-load) says what the session context makes of each form.
 - Give each skill a name that no skill of chrisfls-stack, or of any other plugin, has, because a shared name can hide one of the two.
 - A hidden skill or a command needs the adapter to load.
-- To nest a skill in the folder of another, follow [Where a skill's folder goes](How-skills-load#where-a-skills-folder-goes).
+- To group a skill under another in the catalog, follow [Where a skill's folder goes](How-skills-load#where-a-skills-folder-goes).
 
 ## Install the adapter
 
@@ -91,7 +92,7 @@ The script copies `index.ts`, `amp/index.ts`, `hooks/hooks.json`, `scripts/skill
 `install-adapter.sh` copies nothing that Codex or Antigravity reads, except the hook that Codex shares with Claude Code. An add-on loads in either harness only with files of its own:
 
 - Codex needs a `.codex-plugin/plugin.json`. Run `vendor/chrisfls-stack/scripts/codex-skill-policy.sh .` after changing which of the add-on's skills are hidden, because Codex ignores `disable-model-invocation`.
-- Antigravity needs a `.antigravity-plugin/plugin.json` that lists the same nested folders as `.claude-plugin/plugin.json`, and a root `hooks.json` that runs `scripts/session-context.sh antigravity`.
+- Antigravity needs a `.antigravity-plugin/plugin.json` with no `"skills"` list, and a root `hooks.json` that runs `scripts/session-context.sh antigravity`.
 
 > [!WARNING]
 > No add-on has been tested in Codex or Antigravity yet.
@@ -125,7 +126,7 @@ Follow [[skill:know-your-audience]], with these differences.
 - The agent finds the override as it finds any skill. Give it a description that fits the same situation, or name it in a listed skill or in the [session context](#add-session-context).
 - Nothing picks between two add-ons that override the same skill. The agent loads each one whose description fits.
 - Indent `overrides:` by two spaces under `metadata:`, and start a line of the body with "Follow [[skill:<skill>]], with" for a hidden skill, or "Follow `<plugin>:<skill>`, with" for a listed one. `check-overrides.sh` matches that text.
-- To change only one part of a skill, ask for that part to become a skill of its own in chrisfls-stack, in the folder of the skill it came from, then override the new skill.
+- To change only one part of a skill, ask for that part to become a skill of its own in chrisfls-stack, owned by the skill it came from, then override the new skill.
 - Name an override for what it changes, such as `team-voice`. When no short name says what changes, use the overridden skill's name with a prefix of your own.
 
 ## Add session context
