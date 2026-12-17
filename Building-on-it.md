@@ -1,4 +1,4 @@
-<!-- covers: scripts/install-adapter.sh scripts/check-overrides.sh scripts/check-placement.sh scripts/check-sync.sh scripts/link-repository-skills.sh scripts/session-context.sh .agents/skills/override-skills/SKILL.md .agents/skills/harness-parity/references/vendoring.md -->
+<!-- covers: scripts/install-adapter.sh scripts/check-overrides.sh scripts/check-placement.sh scripts/check-sync.sh scripts/check-subjects.sh scripts/link-repository-skills.sh scripts/session-context.sh .agents/skills/override-skills/SKILL.md .agents/skills/harness-parity/references/vendoring.md -->
 # Building on chrisfls-stack
 
 An add-on is a plugin that depends on chrisfls-stack. It can use chrisfls-stack's skills, add its own, and override skills of chrisfls-stack.
@@ -155,4 +155,4 @@ claude plugin validate .
 `check-overrides.sh` finds chrisfls-stack by the `.claude-plugin/plugin.json` of any plugin under the folder it searches, which is the add-on's root, so it finds the submodule. When chrisfls-stack is elsewhere, pass the folder to search as a second argument.
 
 > [!TIP]
-> `vendor/chrisfls-stack/scripts/check-sync.sh --fetch .` runs these checks on the add-on and on each submodule, with the skill index, size, frontmatter, README catalog, Codex policy, context cost and skill test checks. It also reports work that is uncommitted, unpushed or not pulled.
+> `vendor/chrisfls-stack/scripts/check-sync.sh --fetch .` runs these checks on the add-on and on each submodule, with the skill index, size, frontmatter, README catalog, Codex policy, context cost and skill test checks. It also reports work that is uncommitted, unpushed or not pulled, and a commit subject or pull request title that starts with a Conventional Commits type, such as `feat(scope):`, instead of a plain sentence.
