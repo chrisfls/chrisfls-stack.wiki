@@ -14,6 +14,10 @@ Codex and Antigravity get the same note as Claude Code, so expect a similar cost
 > [!NOTE]
 > `claude plugin details` estimates more, because it also counts the hidden skills.
 
+## Budget
+
+The plugin's budget is 1,000 input tokens per Claude Code session, which `README.md` records on a line `<!-- context-budget: <tokens> tokens -->`. Before a change lists another skill, check that the total stays within it. When it would not, hide a listed skill or shorten a description. Raise the budget only when the maintainer agrees.
+
 ## Measure it
 
 These runs load only the plugin from your checkout, so they leave your other plugins and sessions as they are.
@@ -37,4 +41,4 @@ The figures above come from Claude Code 2.1.340 on 2026-12-17. The note names th
 
 `scripts/check-context-cost.sh` counts the characters of the listed skills' frontmatter, the session note and `hooks/hooks.json`, and `scripts/check-sync.sh` fails when that count moves by more than 100 from the one the README records next to its figure.
 
-After measuring, run `scripts/check-context-cost.sh --approve <tokens>` to record the new figure in the README, so the check passes, and update this page's table, Claude Code version and date.
+After measuring, run `scripts/check-context-cost.sh --approve <tokens>` to record the new figure in the README, so the check passes, and update this page's table, Claude Code version and date. It refuses a figure above the budget.
