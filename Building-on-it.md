@@ -150,7 +150,7 @@ claude plugin validate .
 | --- | --- |
 | `install-adapter.sh --check` | A copy of the adapter is missing or stale. |
 | `check-overrides.sh` | A skill follows another plugin's skill without declaring it, or declares a skill that does not exist. |
-| `check-placement.sh` | A skill's folder or a link is wrong, as [How skills load](How-skills-load#where-a-skills-folder-goes) lists. |
+| `check-placement.sh` | A skill's folder, a link or a manifest is wrong, as [How skills load](How-skills-load#where-a-skills-folder-goes) lists. |
 
 `check-overrides.sh` finds chrisfls-stack by the `.claude-plugin/plugin.json` of any plugin under the folder it searches, which is the add-on's root, so it finds the submodule. When chrisfls-stack is elsewhere, pass the folder to search as a second argument.
 

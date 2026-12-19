@@ -45,6 +45,7 @@ A skill can have a parent, which is another skill of the same plugin that runs i
 - A parent does not exist.
 - A parent never names a skill it groups as `[[skill:<name>]]` or `<plugin>:<name>`, in its `SKILL.md` or its references.
 - `.claude-plugin/plugin.json` or `.antigravity-plugin/plugin.json` lists skill folders under `"skills"`.
+- `.claude-plugin/plugin.json` or `.claude-plugin/marketplace.json` sets `"version"`. Claude Code updates a plugin only when its version changes, and without one it takes the commit SHA, so each commit is a new version.
 - A relative path in a Markdown file under `skills/` does not resolve from that file's folder.
 - A relative link in `README.md` does not resolve from that file's folder, or its anchor names no heading of the Markdown file it points to.
 - A destination in `vendor/sources.tsv` does not exist, or `vendor/owners.tsv` names a skill that does not exist. `vendor/sources.tsv` lists the files that `scripts/vendor-fetch.sh` copies from other repositories.
