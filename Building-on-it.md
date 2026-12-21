@@ -1,10 +1,12 @@
-<!-- covers: scripts/install-adapter.sh scripts/check-overrides.sh scripts/check-placement.sh scripts/check-sync.sh scripts/check-subjects.sh scripts/link-repository-skills.sh scripts/session-context.sh .agents/skills/override-skills/SKILL.md .agents/skills/harness-parity/references/vendoring.md -->
+<!-- covers: scripts/install-adapter.sh scripts/check-overrides.sh scripts/check-placement.sh scripts/check-sync.sh scripts/check-subjects.sh scripts/link-repository-skills.sh scripts/session-context.sh scripts/create-layer-plugin.sh skills/create-layer-plugin/SKILL.md .agents/skills/override-skills/SKILL.md .agents/skills/harness-parity/references/vendoring.md -->
 # Building on chrisfls-stack
 
 A layer plugin is a plugin that depends on chrisfls-stack. It can use chrisfls-stack's skills, add its own, and override skills of chrisfls-stack.
 
 | To | You need |
 | --- | --- |
+| Make all of this in one step | [The command](#create-a-layer-plugin) |
+| Build on another layer plugin | [Layers](#build-on-another-layer-plugin) |
 | Name chrisfls-stack's skills from your own listed skills | [The dependency](#depend-on-chrisfls-stack) |
 | Have hidden skills, load in Amp, or add session context | [The adapter](#install-the-adapter) |
 | Load in Codex or Antigravity | [Manifests of your own](#codex-and-antigravity) |
@@ -31,6 +33,24 @@ team-stack/
 │   └── chrisfls-stack/          the submodule
 └── index.ts                  copied
 ```
+
+## Create a layer plugin
+
+The `create-layer-plugin` command makes a layer plugin in any harness. It runs `scripts/create-layer-plugin.sh <folder> <base Git URL>`, which you can also run from a clone of chrisfls-stack. The base is chrisfls-stack, `https://github.com/chrisfls/chrisfls-stack.git`, or another layer plugin.
+
+The script writes what the sections below describe, and stages it without committing:
+
+- the base as a submodule at `vendor/<base>`, where `<base>` is the last part of its URL;
+- `.claude-plugin/plugin.json`, which depends on the base, and `.claude-plugin/marketplace.json`;
+- `.codex-plugin/plugin.json`, `.antigravity-plugin/plugin.json` and the root `hooks.json`;
+- the adapter, and links to the repository skills of every layer below;
+- an index skill's template, `templates/<index>/SKILL.md`, which `skill-index.sh` writes into `skills/` once a skill joins it with `metadata: index: <index>`;
+- an `AGENTS.md` that imports the base's, and a repository skill, `commit-<name>`, that commits a change in the innermost repository first.
+
+The layer plugin takes its folder's name, because Amp names a plugin after its folder. `--index <name>` names the index skill, and `--description <text>` the layer plugin's description.
+
+> [!NOTE]
+> If the base vendors a chrisfls-stack older than the script, `check-sync.sh` reports that no skill joins the new index, until the first one does.
 
 ## Depend on chrisfls-stack
 
@@ -95,7 +115,27 @@ The script copies `index.ts`, `amp/index.ts`, `hooks/hooks.json`, `scripts/skill
 - Antigravity needs a `.antigravity-plugin/plugin.json` with no `"skills"` list, and a root `hooks.json` that runs `scripts/session-context.sh antigravity`.
 
 > [!WARNING]
-> No layer plugin has been tested in Codex or Antigravity yet.
+> Layer plugins were checked in Codex only up to the prompt, which lists their skills, and no session ran their hooks. In Antigravity they were checked only up to the install, and no session ran.
+
+## Build on another layer plugin
+
+A layer plugin can build on another layer plugin, such as a team's on a company's. Each layer is a Git repository that vendors the layer below it, so chrisfls-stack sits at `vendor/<base>/vendor/chrisfls-stack`, and its scripts run from there.
+
+- Claude Code installs a dependency's own dependencies, so `plugin.json` names only the base.
+- Claude Code reads `allowCrossMarketplaceDependenciesOn` only from the marketplace of the plugin being installed, so list the marketplace of every layer below:
+
+  ```json
+  {
+    "name": "team-b",
+    "allowCrossMarketplaceDependenciesOn": ["team-a", "chrisfls-stack"],
+    "plugins": [{ "name": "team-b", "source": "./" }]
+  }
+  ```
+
+- A user adds the marketplace of every layer, then installs the top one. Claude Code refuses a dependency from a marketplace the user has not added.
+- Amp, Codex and Antigravity have no dependencies, so a user installs every layer.
+- `link-repository-skills.sh . vendor/<base>` links the repository skills of every layer below, and the layer plugin's `AGENTS.md` imports the base's, which imports the layer below it in turn.
+- A change to a lower layer is committed and pushed there first, then the layer plugin commits the new submodule pointer.
 
 ## Share the repository's rules
 
