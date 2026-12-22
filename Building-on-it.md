@@ -1,4 +1,4 @@
-<!-- covers: scripts/install-adapter.sh scripts/check-overrides.sh scripts/check-placement.sh scripts/check-sync.sh scripts/check-subjects.sh scripts/link-repository-skills.sh scripts/session-context.sh scripts/create-layer-plugin.sh skills/create-layer-plugin/SKILL.md .agents/skills/override-skills/SKILL.md .agents/skills/harness-parity/references/vendoring.md -->
+<!-- covers: opencode/ scripts/install-adapter.sh scripts/check-overrides.sh scripts/check-placement.sh scripts/check-sync.sh scripts/check-subjects.sh scripts/link-repository-skills.sh scripts/session-context.sh scripts/create-layer-plugin.sh skills/create-layer-plugin/SKILL.md .agents/skills/override-skills/SKILL.md .agents/skills/harness-parity/references/vendoring.md -->
 # Building on chrisfls-stack
 
 A layer plugin is a plugin that depends on chrisfls-stack. It can use chrisfls-stack's skills, add its own, and override skills of chrisfls-stack.
@@ -10,6 +10,7 @@ A layer plugin is a plugin that depends on chrisfls-stack. It can use chrisfls-s
 | Name chrisfls-stack's skills from your own listed skills | [The dependency](#depend-on-chrisfls-stack) |
 | Have hidden skills, load in Amp, or add session context | [The adapter](#install-the-adapter) |
 | Load in Codex or Antigravity | [Manifests of your own](#codex-and-antigravity) |
+| Load in OpenCode | [Config entries](#opencode) |
 | Change what a skill of chrisfls-stack says | [An override](#override-a-skill) |
 
 A layer plugin named `team-stack`, with the adapter and one skill, looks like this:
@@ -117,6 +118,13 @@ The script copies `index.ts`, `amp/index.ts`, `hooks/hooks.json`, `scripts/skill
 > [!WARNING]
 > Layer plugins were checked in Codex only up to the prompt, which lists their skills, and no session ran their hooks. In Antigravity they were checked only up to the install, and no session ran.
 
+### OpenCode
+
+OpenCode 2 reads no manifest. A user clones the layer plugin and adds its `skills/` folder under `"skills"`, and its `session-context.md`, when it has one, under `"instructions"`, in `opencode.jsonc`. The note for hidden skills in chrisfls-stack's `opencode/hidden-skills.md` covers hidden skills of every plugin, so a layer plugin needs no note of its own.
+
+> [!WARNING]
+> Layer plugins were not checked in OpenCode.
+
 ## Build on another layer plugin
 
 A layer plugin can build on another layer plugin, such as a team's on a company's. Each layer is a Git repository that vendors the layer below it, so chrisfls-stack sits at `vendor/<base>/vendor/chrisfls-stack`, and its scripts run from there.
@@ -133,7 +141,7 @@ A layer plugin can build on another layer plugin, such as a team's on a company'
   ```
 
 - A user adds the marketplace of every layer, then installs the top one. Claude Code refuses a dependency from a marketplace the user has not added.
-- Amp, Codex and Antigravity have no dependencies, so a user installs every layer.
+- Amp, Codex, Antigravity and OpenCode have no dependencies, so a user installs every layer.
 - `link-repository-skills.sh . vendor/<base>` links the repository skills of every layer below, and the layer plugin's `AGENTS.md` imports the base's, which imports the layer below it in turn.
 - A change to a lower layer is committed and pushed there first, then the layer plugin commits the new submodule pointer.
 

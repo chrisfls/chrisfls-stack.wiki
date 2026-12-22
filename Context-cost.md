@@ -1,15 +1,15 @@
-<!-- covers: scripts/check-context-cost.sh scripts/session-context.sh session-context.md hooks/hooks.json -->
+<!-- covers: scripts/check-context-cost.sh scripts/session-context.sh session-context.md hooks/hooks.json opencode/ -->
 # Context cost
 
 Hidden skills stay out of the agent's skill list, so you pay only for the listed skills and the note that tells the agent how to load the rest. `scripts/skills.sh` prints which skills are listed.
 
-| Part | Claude Code | Amp | Codex and Antigravity |
+| Part | Claude Code | Amp | Codex, Antigravity and OpenCode |
 | --- | --- | --- | --- |
 | Skill list | about 550 tokens | not measured | not measured |
 | Note and bootstrap from the SessionStart hook | about 400 tokens | not measured | not measured |
 | Total per session | about 950 tokens | not measured | not measured |
 
-Codex and Antigravity get the same note as Claude Code, so expect a similar cost there.
+Codex and Antigravity get the same note as Claude Code, so expect a similar cost there. OpenCode lists the same eight skills, and its note is shorter.
 
 > [!NOTE]
 > `claude plugin details` estimates more, because it also counts the hidden skills.
